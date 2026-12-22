@@ -219,7 +219,7 @@ function land(id,N){ // light and dark ground with craters, always the same for 
     for(const[a,b,s]of C){const q=Math.hypot(nx-a,ny-b)/s;if(q<.75)v*=.5;else if(q<1.05)v=Math.min(v*1.8,1.25)}o[y*N+x]=v}
   return lands[key]=o}
 function moon(cv,id,p,S){
-  const N=S>>1,g=cv.getContext("2d"),L=land(id,N),R=N/2-2,c=(N-1)/2,k=2*p-1,dark=isDark(),ink=dark?[246,217,226]:[255,255,255];
+  const N=S>>1,g=cv.getContext("2d"),L=land(id,N),R=N/2-2,c=(N-1)/2,k=2*p-1,dark=isDark(),ink=dark?[216,215,209]:[255,255,255];
   cv.width=cv.height=N;cv.style.width=cv.style.height=N*2+"px";const im=g.createImageData(N,N);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const nx=(x-c)/R,ny=(y-c)/R,r=nx*nx+ny*ny,T=BAYER[(y&7)*8+(x&7)]/64;let on=false;
     if(r<=1){const lit=p<=0?0:p>=1?1:clamp((k*Math.sqrt(1-ny*ny)-nx)*7+.35);on=L[y*N+x]*(.35+.65*Math.pow(1-r,.25))*lit+.035*(1-lit)>T*.98+.02}
@@ -438,7 +438,7 @@ document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="door
 /* ---------- light and dark ---------- */
 const mq=matchMedia("(prefers-color-scheme: dark)"),R=document.documentElement;
 const isDark=()=>(R.dataset.mode||(mq.matches?"dark":"light"))==="dark";
-const label=()=>{document.querySelectorAll("meta[name=theme-color]").forEach(m=>m.content=isDark()?"#21141F":"#FFFFFF");$(".mode").textContent=isDark()?"Light":"Dark";$(".mode").setAttribute("aria-label",isDark()?"Switch to light mode":"Switch to dark mode")};
+const label=()=>{document.querySelectorAll("meta[name=theme-color]").forEach(m=>m.content=isDark()?"#1D1D1C":"#FFFFFF");$(".mode").textContent=isDark()?"Light":"Dark";$(".mode").setAttribute("aria-label",isDark()?"Switch to light mode":"Switch to dark mode")};
 {const m=LS.get("rs-mode",get("prefs")?.mode);if(m)R.dataset.mode=m}
 mq.addEventListener("change",()=>{label();soft()});label();
 let wd=innerWidth;addEventListener("resize",()=>{if(innerWidth!==wd){wd=innerWidth;soft()}});

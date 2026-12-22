@@ -2,9 +2,9 @@
 @font-face{font-family:"Literata";src:url(fonts/literata-latin.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Literata";src:url(fonts/literata-latin-ext.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 :root{color-scheme:light dark;--ui:"Chicago","Literata",sans-serif;--text:"Literata",Georgia,serif;
---bg:light-dark(#FFFFFF,#21141F);--ink:light-dark(#000000,#F6EBF0);--mute:light-dark(#555555,#C3ABBA);
---d1:light-dark(#000000,#4A3345);--d2:light-dark(#FFFFFF,#21141F);
---night:light-dark(#000000,#150C13);--moon:light-dark(#FFFFFF,#F6D9E2);--link:light-dark(#0000EE,#F5A3B7);
+--bg:light-dark(#FFFFFF,#1D1D1C);--ink:light-dark(#000000,#D8D7D1);--mute:light-dark(#555555,#A3A29C);
+--d1:light-dark(#000000,#3B3B39);--d2:light-dark(#FFFFFF,#1D1D1C);
+--night:light-dark(#000000,#121211);--moon:light-dark(#FFFFFF,#D8D7D1);--link:light-dark(#0000EE,#D8D7D1);
 --line:1.5px solid var(--ink);--top:env(safe-area-inset-top,0px);
 --desk:conic-gradient(var(--d1) 25%,var(--d2) 0 50%,var(--d1) 0 75%,var(--d2) 0) 0 0/4px 4px;
 --stripes:repeating-linear-gradient(var(--ink) 0 1px,var(--bg) 1px 4px)}
