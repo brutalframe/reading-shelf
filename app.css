@@ -93,8 +93,11 @@ background:var(--h) top/100% 2px no-repeat,var(--h) bottom/100% 2px no-repeat,va
 .ask{padding:12px 20px 14px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;gap:12px}
 @media(min-width:600px){.sheet{grid-template-columns:170px minmax(0,1fr)}}
 /* safe areas on the iPhone, and the sign-in screen */
-html,body{height:100%}body{padding-top:env(safe-area-inset-top)}#app{height:100%}
-@supports(height:100dvh){#app{height:calc(100dvh - env(safe-area-inset-top))}}
+:root{--top:env(safe-area-inset-top,0px)}
+/* installed on an iPhone, the system blurs a strip below the status bar, so start 20px lower */
+:root.alone{--top:calc(env(safe-area-inset-top,0px) + min(20px,env(safe-area-inset-top,0px)))}
+html,body{height:100%}body{padding-top:var(--top)}#app{height:100%}
+@supports(height:100dvh){#app{height:calc(100dvh - var(--top))}}
 nav,#view,#foot{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}nav{padding-left:20px;padding-right:20px}
 #foot .row{padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 4px))}
 .out nav [data-v],.out #foot{display:none}

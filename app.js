@@ -139,6 +139,7 @@ function enter(j){const last=LS.get("rs-user",null);if(last&&last!==j.user.id)wi
 function signOut(){const t=sess?.at;if(t)call("/auth/v1/logout?scope=local",{method:"POST",token:t}).catch(()=>{});sess=null;LS.del("rs-sess");wipe();form="in";note="";say("");draw(true)}
 const PLACE=location.origin+location.pathname;
 const ios=/iPhone|iPad/.test(navigator.userAgent),alone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+document.documentElement.classList.toggle("alone",!!alone);
 function signIn(){
   const V=$("#view"),keepMail=$("#mail")?.value||"",T={in:["Sign in to <span class=\"hl\">your shelf</span>","Sign in"],forgot:["Get <span class=\"hl\">a new password</span>","Send the email"],reset:["Choose <span class=\"hl\">a new password</span>","Save password"]}[form];
   $("#foot").innerHTML="";
