@@ -92,6 +92,8 @@ background:var(--h) top/100% 2px no-repeat,var(--h) bottom/100% 2px no-repeat,va
 #body p{margin:0 0 14px}#body:empty::before{content:"Start writing";color:var(--mute)}
 .ask{padding:12px 20px 14px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;gap:12px}
 @media(min-width:600px){.sheet{grid-template-columns:170px minmax(0,1fr)}}
+/* the spine always spans the whole stack */
+.spine{top:0}
 /* safe areas on the iPhone, and the sign-in screen */
 :root{--top:env(safe-area-inset-top,0px)}
 /* installed on an iPhone, the system blurs a strip below the status bar, so start 20px lower */

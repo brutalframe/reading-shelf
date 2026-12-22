@@ -247,8 +247,10 @@ ${over>0?`<button class="strip" data-a="late"><span>${days(over)[0].toUpperCase(
 
 const bar=(text,mark,nid,ph)=>`<form class="bar ${text?"on":""}" data-nid="${nid}"><textarea rows="1" id="note${nid}" aria-label="Note" placeholder="${esc(ph)}">${esc(text)}</textarea><div class="do"><input id="mark${nid}" aria-label="Place in the book" placeholder="Place" value="${esc(mark)}">${nid?`<button type="button" class="b" data-a="del" data-id="${nid}">${sure===nid?"Really delete?":"Delete"}</button>`:""}<button class="b solid">Save</button></div></form>`;
 
+let seen=null,seat=null;const sizes=new ResizeObserver(()=>{if(seen?.isConnected&&seen.clientHeight!==seat.h)place(seat.id,seat.notes)}); // the page can settle after the first drawing
+const watch=(st,id,notes)=>{if(st!==seen){sizes.disconnect();sizes.observe(st);seen=st}seat={id,notes,h:0};queueMicrotask(()=>{seat.h=st.clientHeight})};
 function place(id,notes){ // the book stands on the shelf; notes sit at their height on it
-  const st=$(".stack");if(!st)return;
+  const st=$(".stack");if(!st)return;watch(st,id,notes);
   const [title,,,,parts]=B[id],b=bookOf(id),fills=[];let H=st.clientHeight;
   if(parts){const base=st.getBoundingClientRect().bottom;
     document.querySelectorAll(".part").forEach(x=>{if("done" in x.dataset){const r=x.getBoundingClientRect();fills.push([base-r.bottom,r.height])}})}
@@ -260,7 +262,7 @@ function place(id,notes){ // the book stands on the shelf; notes sit at their he
     const p=at(raw(b));if(y>H){st.style.minHeight=y+"px";H=Math.max(y,st.clientHeight)}
     if(fill===null)fill=p*H;fills.push([0,p>=1?H:p<=0?0:fill])}
   const size=Math.max(15,Math.min(34,(Math.min(H,430)-34)/(title.length*.56))),t=y=>`<span class="t" aria-hidden="true" style="bottom:${14-y}px;font-size:${size}px">${esc(title)}</span>`;
-  $(".spine").style.height=H+"px";$(".spine").innerHTML=t(0);
+  $(".spine").innerHTML=t(0);
   $("#fills").innerHTML=fills.map(([y,h])=>`<div class="fill" style="bottom:${y}px;height:${h}px">${t(y)}</div>`).join("")}
 
 /* ---------- early and late ---------- */
