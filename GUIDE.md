@@ -271,9 +271,13 @@ Fix the file on GitHub, wait a minute or two and reopen the app.
 
 ## The widget
 
-The iPhone widget has its own copy of the program, inside its artifact in Claude. It does **not** follow changes to `program.js`, or delays that you chose in the app.
+The iPhone widget reads the same `program.js` as the app, so one edit updates both. It checks for a new version a few times a day. iOS decides exactly when, so a change can take some hours to appear there.
 
-It is much harder to edit by hand than the app. The easiest way to update it is to open the "Reading Shelf" widget under Artifacts in Claude, attach your new `program.js`, and ask for the widget to match it. If you leave the widget as it is, the app still works normally.
+- **It does not know about delays that you chose in the app**, such as "Move everything a week". Those are saved in your account, which the widget cannot open. If you want the widget to show a new date, change the date in `program.js` as well, and use "Undo it" in the app so that the delay is not counted twice.
+- **If there is a mistake in `program.js`**, the widget keeps showing the last version that worked.
+- **If you rename or move the repository**, the widget loses the file. Its address is written near the top of `widget.js`, inside the widget's artifact in Claude.
+
+Its design is part of that artifact and does not follow changes to `app.css`. To change how it looks, open the "Reading Shelf" widget under Artifacts in Claude and ask there.
 
 ## Colours and other looks
 

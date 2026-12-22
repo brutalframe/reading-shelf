@@ -1,5 +1,5 @@
 // THE READING PROGRAM. This is the only file you need to change to edit books, dates and questions.
-// GUIDE.md explains each part, with examples to copy.
+// The app and the iPhone widget both read it. GUIDE.md explains each part, with examples to copy.
 // Three rules: keep every comma and quote mark, never reuse an id, and never change the order of a book's parts (add new ones at the end).
 
 window.PROGRAM = {
