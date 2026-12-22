@@ -1,5 +1,5 @@
 // Keeps a copy of the app itself, so that it opens with no connection. Notes are not kept here: app.js does that.
-const CACHE="shelf-1",FILES=["./","index.html","app.css","app.js","config.js","manifest.webmanifest","fonts/schibsted-latin.woff2","fonts/schibsted-latin-ext.woff2","icons/icon-180.png","icons/icon-192.png"];
+const CACHE="shelf-2",FILES=["./","index.html","app.css","app.js","config.js","manifest.webmanifest","fonts/schibsted-latin.woff2","fonts/schibsted-latin-ext.woff2","icons/margin-180.png","icons/margin-192.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("shelf-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // The newest version if the network answers within 2.5 seconds, else the copy
