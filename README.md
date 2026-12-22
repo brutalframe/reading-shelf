@@ -1,6 +1,6 @@
 # Reading shelf
 
-A reading tracker that installs on a phone from the browser. Books fill from the bottom as they are read, and notes go in the margin.
+A reading tracker that installs on a phone from the browser. It looks like an early Macintosh desktop. Each book is a moon that lights up as you read, and your notes are pinned to it.
 
 It is plain HTML, CSS and JavaScript with no build step, served by GitHub Pages from the root of `main`.
 
@@ -11,4 +11,4 @@ It is plain HTML, CSS and JavaScript with no build step, served by GitHub Pages 
 
 When the same note or book is edited on two devices, the device that syncs last wins. For essays, the other version is kept as a second copy.
 
-The font is Schibsted Grotesk, under the SIL Open Font License (`fonts/LICENSE.txt`).
+The fonts are Literata, under the SIL Open Font License (`fonts/LICENSE-Literata.txt`), and ChicagoFLF, a public-domain typeface by Robin Casady.
