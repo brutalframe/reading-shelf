@@ -1,75 +1,43 @@
 "use strict";
-/* ---------- the program ---------- */
-const B={ // id: [title, author, parts or 0 for a percentage]
-warburton:["A Little History of Philosophy","Nigel Warburton",["Socrates and Plato","Rousseau","Kant","Hegel","Marx"]],
-meno:["Meno","Plato",0],
-carroll:["What the Tortoise Said to Achilles","Lewis Carroll",["The dialogue"]],
-republic:["Republic","Plato",["Book 1","Book 2","Book 5","Book 6","Book 7"]],
-ethics:["Nicomachean Ethics","Aristotle",["Book 1","Book 2"]],
-copi:["Introdução à lógica","Irving Copi",["Chapter 1","Informal fallacies"]],
-politics:["Politics","Aristotle",["Book 1"]],
-descartes:["Meditations","Descartes",["First","Second"]],
-hobbes:["Leviathan","Hobbes",["Chapter 13","Chapter 14","Chapter 15","Chapter 16","Chapter 17","Chapter 18"]],
-locke:["Second Treatise","Locke",["Chapter 2","Chapter 3","Chapter 4","Chapter 5","Chapter 8","Chapter 9"]],
-hume:["Enquiry Concerning Human Understanding","Hume",["Section 2","Section 3","Section 4","Section 5"]],
-rousseau:["Discourse on Inequality","Rousseau",0],
-contract:["The Social Contract","Rousseau",["Book 1","Book 2"]],
-doyle:["The French Revolution","William Doyle",0],
-hobsbawm:["The Age of Revolution","Hobsbawm",["Chapter 1","Chapter 3"]],
-sieyes:["What Is the Third Estate?","Sieyès",["Chapter 1"]],
-rights:["Declaration of the Rights of Man","National Assembly, 1789",["The declaration"]],
-gouges:["Declaration of the Rights of Woman","Olympe de Gouges",["The declaration"]],
-burke:["Reflections on the Revolution in France","Burke",["An extract"]],
-james:["The Black Jacobins","C. L. R. James",["Chapter 1","Chapter 4","Chapter 5"]],
-tocqueville:["The Old Regime and the Revolution","Tocqueville",["Part 3, ch. 1","Part 3, ch. 4","Part 3, ch. 8"]],
-kant:["What Is Enlightenment?","Kant",["The essay"]],
-fiorin:["Introdução à linguística I","José Luiz Fiorin, ed.",["Linguagem, língua, linguística","A língua como objeto da linguística","Teoria dos signos","A competência linguística"]],
-saussure:["Course in General Linguistics","Saussure",["The nature of the sign","Linguistic value"]],
-fiorin2:["Introdução à linguística II","José Luiz Fiorin, ed.",["Fonética","Fonologia","Morfologia"]],
-baker:["The Atoms of Language","Mark Baker",["Chapter 1","Chapter 2"]]};
-// the stash: [title, author, when it makes sense], tracked by percentage once it is on the shelf
-const STASH=[["Philosophy",{xmeditations:["Meditations, the rest","Descartes","after term 2"],xdialogues:["Dialogues Concerning Natural Religion","Hume","after term 2"],xhalbach:["The Logic Manual","Volker Halbach","after term 1"],xbeiser:["The Fate of Reason","Frederick Beiser","2028"],xphen:["Phenomenology: Perception and the preface","Hegel","2028"],xlogic:["The Logic","Hegel","2028"],xgrundrisse:["Grundrisse, selections","Marx","2029"],xlukacs:["History and Class Consciousness","Lukács","2029"]}],
-["Linguistics",{xadger:["Language Unlimited","David Adger","after term 4"],xsaussure:["Course in General Linguistics, all of it","Saussure","after term 4"],xtallerman:["Understanding Syntax","Maggie Tallerman","2028"],xmeyerhoff:["Introducing Sociolinguistics","Miriam Meyerhoff","2028"]}],
-["France and Haiti",{xdarnton:["The Great Cat Massacre","Robert Darnton","any time"],xpopkin:["A Concise History of the Haitian Revolution","Jeremy Popkin","after term 3"],xdubois:["Avengers of the New World","Laurent Dubois","after term 3"],xlefebvre:["The Coming of the French Revolution","Georges Lefebvre","after term 3"],xmcphee:["The French Revolution, 1789–1799","Peter McPhee","after term 3"]}],
-["Brazil",{xprado:["Formação do Brasil contemporâneo","Caio Prado Júnior","2029"],xnovais:["Portugal e Brasil na crise do antigo sistema colonial","Fernando Novais","2029"]}],
-["Russia",{xfitz:["Everyday Stalinism","Sheila Fitzpatrick","2030"],xkotkin:["Magnetic Mountain, selections","Stephen Kotkin","2030"]}],
-["Radicals from rich families",{xhunt:["The Frock-Coated Communist","Tristram Hunt, on Engels","any time"],xkrop:["Memoirs of a Revolutionist","Kropotkin","any time"],xleopard:["The Leopard, a film","Visconti","any time"]}]];
-const X=Object.assign({},...STASH.map(s=>s[1]));
-for(const [id,[t,a]] of Object.entries(X))B[id]=[t,a,id==="xleopard"?["Watched"]:0];
-const D=86400000,day=(y,m,d)=>Date.UTC(y,m-1,d)/D,ZERO=day(2027,1,4);
-const TERMS=["Term 1","Term 2","Term 3","Term 4"],TOPICS=["Argument","The moderns","Revolutions","Language"];
-// [name, readings {book:[parts] or 0}, question]
-const RAW=[
-["Meno",{meno:0,carroll:[0]},"What does Socrates do to Meno’s first definition of virtue?"],
-["Republic 1, 2",{republic:[0,1]},"Is justice only what suits the strong?"],
-["Republic 5 to 7",{republic:[2,3,4]},"Why should philosophers rule? Would you let them?"],
-["Ethics",{ethics:[0,1]},"Can you become good by practicing, as you would with a craft?"],
-["Logic",{copi:[0,1]},"Find three arguments in the news. Which one fails, and why?"],
-["Politics",{politics:[0]},"Essay: can virtue be taught? Compare Plato and Aristotle"],
-["Descartes",{descartes:[0,1]},"What survives the doubt, and why that?"],
-["Hobbes",{hobbes:[0,1,2,3,4,5]},"Why would anyone agree to an absolute ruler?"],
-["Locke",{locke:[0,1,2,3,4,5]},"How does Locke get from labor to property?"],
-["Hume",{hume:[0,1,2,3]},"What makes you expect the sun to rise tomorrow?"],
-["Rousseau",{rousseau:0},"Where does Rousseau place the start of inequality, and is that a historical claim?"],
-["Social Contract",{contract:[0,1]},"Essay: what is the “state of nature” for in Hobbes, Locke and Rousseau?"],
-["Doyle",{doyle:0},"Which cause of 1789 does Doyle find most convincing?"],
-["Hobsbawm",{hobsbawm:[0,1],sieyes:[0]},"Was it a bourgeois revolution?"],
-["Gouges, Burke",{rights:[0],gouges:[0],burke:[0]},"What does Burke fear, and what does Gouges say was left out?"],
-["C. L. R. James",{james:[0,1,2]},"How did events in Paris and Saint-Domingue push each other along?"],
-["Tocqueville",{tocqueville:[0,1,2]},"What did the Revolution keep from the old regime?"],
-["Kant",{kant:[0]},"Essay: was it a revolution of ideas or of classes?"],
-["Fiorin",{fiorin:[0,1]},"What makes linguistics different from grammar at school?"],
-["Saussure",{fiorin:[2],saussure:[0,1]},"Why is the sign arbitrary? Test the claim on a typeface or a logo"],
-["Sounds",{fiorin2:[0,1]},"Which sounds separate your Portuguese from another accent?"],
-["Words",{fiorin2:[2]},"Take apart five long words from your own work"],
-["Chomsky",{fiorin:[3]},"What do children know that nobody taught them?"],
-["Baker",{baker:[0,1]},"Essay: is a language a social system or something in the head?"]];
-const BL=[{id:"w",term:0,name:"the warm-up",items:{warburton:[0,1,2,3,4]},q:"Warm up with a few short chapters, then Plato",base:day(2026,12,22),len:13},
-...RAW.map((r,i)=>({id:"b"+i,term:i/6|0,name:r[0],items:r[1],q:r[2],base:ZERO+(i/6|0)*91+(i%6)*14,len:14}))];
-// later years are an outline until their own December
-const LATER={2028:["Kant and Hegel",[["Ethics",["Mill, 1 and 2","Mill, 4 and 5","Groundwork 1","Groundwork 2","Wollstonecraft","Nietzsche"]],["Kant",["Prolegomena","Mathematics","The Critique","World history","Pinkard","Singer on Hegel"]],["Hegel",["On history","Sense-Certainty","Lord, bondsman","Hegel and Haiti","On right","Aesthetics"]],["Meaning",["Sentences","Semantics","Language, society","Jakobson","Barthes","A poster essay"]]]],
-2029:["Marx and the wider world",[["Marx",["The Manifesto","1844, Feuerbach","Capital, ch. 1","Manufacture","Accumulation","Lukács"]],["1848 to 1914",["The June Days","The Brumaire","The Commune","Kristin Ross","Hobsbawm","Lenin on empire"]],["China",["Analects","Mozi, Mencius","Laozi","Zhuangzi","Xunzi, Han Fei","Ban Zhao"]],["Brazil",["Caio Prado","Raízes 1, 2","Raízes 4, 5","Nabuco","Viotti da Costa","Celso Furtado"]]]],
-2030:["Russia, and a long essay",[["The empire",["1801 to 1855","Herzen","Turgenev","Reform","Chekhov","Trotsky"]],["1917",["Fitzpatrick 1 to 3","Lenin, Luxemburg","Fitzpatrick 4 to 6","Sofia Petrovna","Volochinov","Kołakowski"]],["Critics",["Du Bois","Arendt","Ambedkar","Fanon","Foucault","Hegel again"]],["Long essay",["A question","Reading","More reading","First draft","Rewrite","Finish"]]]]};
+/* ---------- the program: read from program.js, and checked before anything else runs ---------- */
+const D=86400000,day=(y,m,d)=>Date.UTC(y,m-1,d)/D;
+const B={},X={},STASH=[],BL=[],TM=[],YEARS=[],FAULTS=[]; // books by id, stash books, stash groups, readings in order, terms with readings, years
+const isoDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||""),n=m?day(+m[1],+m[2],+m[3]):NaN;return m&&new Date(n*D).toISOString().slice(0,10)===s?n:NaN};
+const isoOf=n=>new Date(n*D).toISOString().slice(0,10);
+function program(P){
+  const bad=s=>FAULTS.push(s),ids=new Set(),list=(v,what)=>Array.isArray(v)?v:(bad(`${what} should be a list in square brackets.`),[]);
+  const book=(id,b,to)=>{if(B[id])bad(`Two books have the id ${id}.`);if(!b?.title)return bad(`The book ${id} has no title.`);
+    if(b.parts&&!Array.isArray(b.parts))return bad(`The parts of ${id} should be a list in square brackets.`);B[id]=[b.title,b.author||"",b.parts?.length?b.parts:0];if(to)to[id]=[b.title,b.author||"",b.when||"any time"]};
+  const block=(r,where,extra)=>{
+    const w=r.name?`“${r.name}”`:where;if(!r.id)bad(`${w} has no id.`);else if(ids.has(r.id))bad(`Two readings have the id ${r.id}.`);ids.add(r.id);
+    if(!r.name)bad(`A reading in ${where} has no name.`);if(!r.question)bad(`${w} has no question.`);
+    const items={};for(const [id,p] of Object.entries(r.read||{})){const parts=B[id]?.[2];
+      if(!B[id]){bad(`${w} asks for a book called ${id}, which isn’t in the list of books.`);continue}
+      if(!parts){items[id]=0;if(Array.isArray(p))bad(`${w} asks for parts of ${id}, but that book has none. Write "all".`);continue}
+      if(p!=="all"&&!Array.isArray(p)){bad(`${w}: after ${id}, write "all" or a list of parts.`);continue}
+      items[id]=p==="all"?parts.map((_,i)=>i):p.map(x=>{const i=parts.indexOf(x);if(i<0)bad(`${w} asks for “${x}”, which isn’t a part of ${id}. Its parts are: ${parts.join(", ")}.`);return i}).filter(i=>i>=0)}
+    if(!Object.keys(items).length)bad(`${w} has nothing to read.`);
+    const len=r.days??14;if(!Number.isInteger(len)||len<1)bad(`${w}: days should be a whole number, such as 14.`);
+    return{id:r.id,name:r.name||"",items,q:r.question||"",len,...extra}};
+  for(const [id,b] of Object.entries(P.books||{}))book(id,b);
+  for(const g of list(P.stash||[],"The stash")){const o={};for(const [id,b] of Object.entries(g.books||{}))book(id,b,o);STASH.push([g.group||"",o]);Object.assign(X,o)}
+  const ys=list(P.years,"years"),y0=ys[0]?.year;
+  if(P.warmup){const s=isoDay(P.warmup.start);if(isNaN(s))bad(`The warm-up needs a start date such as "2026-12-22".`);BL.push(block({...P.warmup,id:"w"},"the warm-up",{t:-1,n:0,of:1,no:0,y:y0,base:s}))}else bad("The warm-up is missing. Once it’s finished it does no harm, so leave it in.");
+  for(const Y of ys){let no=0;const o={y:Y.year,name:Y.name||"",terms:[]};YEARS.push(o);
+    list(Y.terms,`The terms of ${Y.year}`).forEach((t,k)=>{
+      const term={name:t.name||"",k:k+1,y:Y.year,bs:[],outline:t.outline||[]};o.terms.push(term);if(!t.readings)return;
+      const where=`term ${k+1} of ${Y.year}`;let at=isoDay(t.start);if(isNaN(at))bad(`Term ${k+1} of ${Y.year} needs a start date such as "2027-01-04".`);
+      const rs=list(t.readings,`The readings of ${where}`),prev=BL.at(-1),free=at-(prev?prev.base+prev.len:at);
+      if(!rs.length)return;
+      if(free<0)bad(`Term ${k+1} of ${Y.year} starts on ${t.start}, but ${prev.name} only ends on ${isoOf(prev.base+prev.len-1)}.`);
+      if(prev&&prev.id!=="w")prev.gap=Math.max(0,free); // the days off after a term, which take up a delay
+      rs.forEach((r,n)=>{const b=block(r,where,{t:TM.length,n,of:rs.length,no:++no,y:Y.year,base:at});at+=b.len;BL.push(b);term.bs.push(b)});
+      term.bs.at(-1).last=true;TM.push(term)})}
+  if(!TM.length)bad("No year has any readings.")}
+if(window.PROGRAM)try{program(window.PROGRAM)}catch(e){FAULTS.push("Part of program.js isn’t in the shape the app expects ("+e.message+"). Compare it with the examples in GUIDE.md.")}
+else{FAULTS.push("The app can’t read program.js. A comma, a quote mark or a bracket is probably missing.");
+  addEventListener("error",e=>{if(/program\.js/.test(e.filename||"")){FAULTS[0]=`The app can’t read program.js. Look at line ${e.lineno} and the line above it for a missing comma, quote mark or bracket.`;draw()}});
+  const s=document.createElement("script");s.src="program.js?again";document.head.append(s)}
 
 /* ---------- saving: this device first, then Supabase ---------- */
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -164,6 +132,7 @@ function boot(){
   if(h.get("access_token")||h.get("error_description")){history.replaceState(null,"",PLACE);
     if(h.get("type")==="recovery"){sess=null;recover=h.get("access_token");form="reset"}
     else note=h.get("error_description")||"Your email is confirmed. Sign in here, or in the app on your Home Screen."}
+  if(FAULTS.length){draw();navigator.serviceWorker?.register("sw.js").catch(()=>{});return}
   draw(true);painted=!!sess;if(sess){if(!ready)say("Loading your notes");sync()}
   addEventListener("online",()=>sync());setInterval(()=>{if(!document.hidden)sync()},60000);
   addEventListener("storage",e=>{if(e.key==="rs-sess"){const s=LS.get("rs-sess",null);if(!s!==!sess)location.reload();else sess=s}});
@@ -191,8 +160,7 @@ const left=(bl,p=plan())=>units(bl).filter(u=>!p.cut[u.key]&&!uDone(u));
 const done=bl=>!left(bl).length;
 const blProg=bl=>{const p=plan(),u=units(bl).filter(x=>!p.cut[x.key]);return u.length?u.reduce((s,x)=>s+(x.i===null?prog(x.id):+uDone(x)),0)/u.length:1};
 function dates(p=plan()){const o={};let off=0;
-  BL.forEach((b,i)=>{o[b.id]={s:b.base+off};off+=p.ext[b.id]||0;o[b.id].e=b.base+off+b.len-1;
-    if(i&&i%6===0){const last=i/6-1;o["off"+last]={s:o[b.id].e+1,e:b.base+20};off=Math.max(0,off-7);if(o["off"+last].e<o["off"+last].s)o["off"+last].e=o["off"+last].s-1}});return o}
+  for(const b of BL){o[b.id]={s:b.base+off};off+=p.ext[b.id]||0;o[b.id].e=b.base+off+b.len-1;if(b.last)off=Math.max(0,off-(b.gap||0))}return o}
 const current=()=>{const p=plan();return BL.find(b=>!p.open[b.id]&&!done(b))};
 function change(what,f){if(!canEdit())return;const p=structuredClone(plan()),{log,...was}=structuredClone(p);f(p);p.log=[...log,{what,was}].slice(-10);put("plan",p);draw()}
 
@@ -229,27 +197,30 @@ function moon(cv,id,p,S){
 // the sky: the moon, with up to three notes pinned where the light had reached when they were written
 function sky(id,p,notes){
   const el=$(".sky"),W=el?.clientWidth;if(!W)return;
-  const S=Math.min(W-50,360)&~1,x0=Math.min(W-S+1,(W-S)/2+60),y0=16,q=S/308;el.style.height=S+68+"px";
+  const L=big.matches,room=L?$("#view").clientHeight-(el.closest(".win").offsetTop-$("#view").offsetTop)-33-92:0,S=(L?Math.max(280,Math.min(W-84,room,680)):Math.min(W-50,360))&~1,x0=Math.min(W-S+1,(W-S)/2+(L?0:60)),y0=16,q=S/308,pw=L?Math.min(184,W*.32|0):128,g=L?26:6;el.style.height=S+68+"px";
   const cv=el.querySelector("canvas");cv.style.left=x0+"px";cv.style.top=y0+"px";moon(cv,id,p,S);
   const pc=el.querySelector(".pc"),wide=p>.6;pc.classList.toggle("corner",wide);pc.style.top=wide?"":y0+190*q+"px";
-  const pick=notes.slice().sort((a,b)=>b[1].t-a[1].t).slice(0,3).sort((a,b)=>a.p-b.p),slots=pick.length===1?[0]:pick.length===2?[0,2]:[0,1,2],pos=[[8,10],[8,S-26],[W-134,12]],ny=[.2,.42,-.42];
+  const pick=notes.slice().sort((a,b)=>b[1].t-a[1].t).slice(0,L?4:3).sort((a,b)=>a.p-b.p),slots=[[],[0],[0,2],[0,1,2],[0,1,2,3]][pick.length],pos=[[8,10],[8,S-26],[W-pw-g,12],[W-pw-g,S-26]],ny=[.2,.42,-.42,.6];
   let lines="";pick.forEach((n,i)=>{const s=slots[i],b=document.createElement("button");b.className="pin";b.dataset.a="edit";b.dataset.id=n[0];b.innerHTML=`<b>${esc(n[1].mark)}</b><span>${esc(n[1].text)}</span>`;
-    b.style.left=pos[s][0]+"px";b.style.top=pos[s][1]+"px";el.append(b);
-    const R=S/2-4,px=x0+S/2+(2*n.p-1)*R*Math.sqrt(1-ny[s]**2),py=y0+S/2+ny[s]*R,h=b.offsetHeight,ax=s===2?W-110:s?92:70,ay=s===1?pos[s][1]+2:pos[s][1]+h-2;
+    b.style.width=pw+"px";b.style.left=pos[s][0]+"px";b.style.top=pos[s][1]+"px";el.append(b);
+    const R=S/2-4,px=x0+S/2+(2*n.p-1)*R*Math.sqrt(1-ny[s]**2),py=y0+S/2+ny[s]*R,h=b.offsetHeight,ax=s>1?W-pw-g+24:s?92:70,ay=s%2?pos[s][1]+2:pos[s][1]+h-2;
     lines+=`<path class="halo" d="M${ax} ${ay}L${px} ${py}"/><path d="M${ax} ${ay}L${px} ${py}"/><circle cx="${px}" cy="${py}" r="5"/>`});
   el.querySelector("svg").innerHTML=lines}
 
 /* ---------- drawing ---------- */
-let view={v:({"#shelf":"shelf","#essays":"essays"})[location.hash]||"now"},dlg=null,pick=0,cuts={},sure=null,edge=false,later=false,year=2027,caret=null;
+let view={v:({"#shelf":"shelf","#essays":"essays"})[location.hash]||"now"},dlg=null,pick=0,cuts={},sure=null,edge=false,later=false,year=0,caret=null;
 const draft=LS.get("rs-draft",{}),fold=LS.get("rs-fold",{});
 const go=v=>{view=v;dlg=null;pick=0;cuts={};sure=null;edge=false;caret=null;const h=["shelf","essays"].includes(v.v)?"#"+v.v:"#now";if(location.hash!==h)history.replaceState(null,"",h);draw(true)};
 const typing=()=>{const a=document.activeElement;return a&&a!==document.body&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=="radio"&&a.type!=="checkbox"||a.id==="body")};
 function soft(){if(typing())later=true;else draw()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(later&&!typing()){later=false;draw()}},150));
 
+const big=matchMedia("(min-width:1000px)"); // a laptop: windows side by side
 function draw(fresh){
+  if(FAULTS.length){document.body.classList.add("out");$("#foot").innerHTML="";$("#dlg").hidden=true;$("#view").innerHTML=win("program.js",`<div class="in"><h1>There’s a mistake in the program file</h1>${FAULTS.slice(0,8).map(f=>`<p>${esc(f)}</p>`).join("")}<p>Your notes and progress are safe. Fix program.js on GitHub, wait a minute, then open the app again.</p></div>`);return}
   document.body.classList.toggle("out",!sess);if(!sess)return signIn();
   const V=$("#view"),F=$("#foot"),keep=V.scrollTop;F.innerHTML="";F.dataset.book="";
+  document.body.dataset.v=view.v;
   const tab={essay:"essays",book:"shelf",block:"shelf",stash:"shelf",late:"now"}[view.v]||view.v;
   document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   const h={now,shelf,essays,essay,late,stash,book:()=>reader(view.id,null),block:()=>{const bl=BL.find(b=>b.id===view.bl),ids=Object.keys(bl.items);return reader(ids.includes(view.id)?view.id:(left(bl)[0]?.id||ids[0]),bl)}}[view.v];
@@ -258,13 +229,19 @@ let lastKind="";
 
 function now(V){
   const c=current(),T=today(),d=dates(),p=plan();
-  if(!c){V.innerHTML=win("2027",`<div class="in"><h1>You’ve finished the whole year</h1><p>Books you left open are still on the shelf. The outline for 2028 is there too.</p></div>`)+icons();return}
+  if(!c){const y=BL.at(-1).y,nx=YEARS.find(o=>o.y>y);V.innerHTML=alone1(win(String(y),`<div class="in"><h1>You’ve finished the whole year</h1><p>Books you left open are still on the shelf.${nx?` The outline for ${nx.y} is there too.`:""}</p></div>`),null);return}
   const i=BL.indexOf(c),prev=BL[i-1];
   if(d[c.id].s>T&&!p.early[c.id]){
     if(prev&&done(prev)&&T<=d[prev.id].e&&!p.rest[c.id])return ahead(V,c,prev,d);
-    V.innerHTML=win(i%6===1&&i>1?"Week off":"Time off",`<div class="in"><h1>Next is ${esc(c.name)}, from ${fmt(d[c.id].s)}</h1><p>${esc(c.q)}</p><div class="row end">${btn("Start now",`data-a="early" data-id="${c.id}"`,1)}</div></div>`)+icons();return}
+    V.innerHTML=alone1(win(c.n===0&&i>1?"Week off":"Time off",`<div class="in"><h1>Next is ${esc(c.name)}, from ${fmt(d[c.id].s)}</h1><p>${esc(c.q)}</p><div class="row end">${btn("Start now",`data-a="early" data-id="${c.id}"`,1)}</div></div>`),c);return}
   const ids=Object.keys(c.items);return reader(ids.includes(view.id)?view.id:left(c)[0].id,c)}
-const icons=bl=>`<div class="icons">${bl&&bl.id!=="w"?icon(get("e-"+bl.id)?"Open page":"Write page","page",`data-a="write" data-id="${bl.id}"`):icon("Pages","page",'data-a="go" data-v="essays"')}${icon("Four years","map",'data-a="go" data-v="shelf"')}${icon("Stash","stash",'data-a="go" data-v="stash"')}</div>`;
+// beside the main window on a laptop: the term that a reading belongs to
+const termOf=bl=>bl?TM[Math.max(0,bl.t)]:null;
+function side(bl,ic=bl){const t=termOf(bl),d=dates(),c=current(),on=c&&(d[c.id].s<=today()||plan().early[c.id])?c:null;
+  return `<div class="c3">${t?`<div class="wide">${win(`Term ${t.k}: ${esc(t.name)}`,`<div class="tm">${(bl.id==="w"?[bl,...t.bs]:t.bs).map(b=>row(b,b===bl,d,b===on)).join("")}</div>`)}</div>`:""}${icons(ic)}</div>`}
+const row=(b,on,d,cur)=>`<button class="r ${on?"cur":""}" data-a="block" data-bl="${b.id}">${tick(blProg(b))}<span>${esc(b.id==="w"?"Warm-up":b.name)}</span><small class="wide">${cur?"now":fmts(d[b.id].s)}</small></button>`;
+const alone1=(w,bl)=>`<div class="cols one"><div class="c2">${w}</div>${side(bl,null)}</div>`;
+const icons=bl=>`<div class="icons">${bl&&bl.id!=="w"?icon(get("e-"+bl.id)?"Open page":"Write page","page",`data-a="write" data-id="${bl.id}"`):icon("Pages","page",'data-a="go" data-v="essays"')}${icon(YEARS.length===1?"The year":cap(NUM[YEARS.length]??String(YEARS.length))+" years","map",'data-a="go" data-v="shelf"')}${icon("Stash","stash",'data-a="go" data-v="stash"')}</div>`;
 
 // notes on one book. In a block, only those on the parts that the block asks for
 function notesOf(id,show){const b=bookOf(id),P=B[id][2];
@@ -272,11 +249,11 @@ function notesOf(id,show){const b=bookOf(id),P=B[id][2];
 function reader(id,bl){
   const V=$("#view"),[title,who,parts]=B[id],b=bookOf(id),d=dates(),T=today(),p=plan(),cur=bl&&bl===current(),show=parts?(bl?.items[id]||parts.map((_,i)=>i)):null;
   const f=parts?prog(id,show):prog(id),pc=parts?show.length===1?(b.parts[show[0]]?"Read":"Unread"):`${show.filter(i=>b.parts[i]).length} of ${show.length}`:Math.round(raw(b))+"%",notes=notesOf(id,show);
-  const n=bl?d[bl.id].e-T:0,over=cur?-n:0,others=bl?Object.keys(bl.items).filter(x=>x!==id):[],i=bl?BL.indexOf(bl):0;
-  const t2=!bl?"This book":cur?(over>0?days(over)[0].toUpperCase()+days(over).slice(1)+" over":n===0?"Last day":n+(n===1?" day left":" days left")):bl.id==="w"?"Warm-up":`Block ${(i-1)%6+1} of 6`;
+  const n=bl?d[bl.id].e-T:0,over=cur?-n:0,others=bl?Object.keys(bl.items).filter(x=>x!==id):[];
+  const t2=!bl?"This book":cur?(over>0?days(over)[0].toUpperCase()+days(over).slice(1)+" over":n===0?"Last day":n+(n===1?" day left":" days left")):bl.id==="w"?"Warm-up":`Block ${bl.n+1} of ${bl.of}`;
   const wide=parts&&show.some(x=>parts[x].length>15),shut=fold.moon;
-  V.innerHTML=`<div class="desk">${others.map((x,k)=>`<button class="win back" style="--k:${others.length-k}" data-a="pick" data-id="${x}"><span>${esc(B[x][0])}</span></button>`).join("")}
-${win(esc(title),shut?"":`<div class="sky" role="group" aria-label="${pc} read"><canvas aria-hidden="true"></canvas><svg aria-hidden="true"></svg><b class="pc">${pc}</b></div>`,{box:view.v==="now"?["fold",shut?"Show the moon":"Hide the moon"]:["go","Close",'data-v="shelf"'],cls:shut?"shut":""})}
+  V.innerHTML=`<div class="cols"><div class="c1">${others.map((x,k)=>`<button class="win back" style="--k:${others.length-k}" data-a="pick" data-id="${x}"><span>${esc(B[x][0])}</span></button>`).join("")}
+${win(esc(title),shut?"":`<div class="sky" role="group" aria-label="${pc} read"><canvas aria-hidden="true"></canvas><svg aria-hidden="true"></svg><b class="pc">${pc}</b></div>`,{box:view.v==="now"?["fold",shut?"Show the moon":"Hide the moon"]:["go","Close",'data-v="shelf"'],cls:shut?"shut":""})}</div><div class="c2">
 ${win(t2,`<div class="in"><h1>${esc(bl?bl.q:title)}</h1><p class="who">${esc(who)}${bl?`. ${cur&&over<=0||T<=d[bl.id].e?"Ends":"Ended"} ${fmt(d[bl.id].e)}.`:id in X?`. From the stash.`:""}${notes.length?` <button class="link nl" data-a="notes">${notes.length===1?"1 note":notes.length+" notes"}</button>`:""}</p>
 ${over>0?`<div class="row">${btn("See your choices",'data-a="late"')}</div>`:""}
 ${parts?`<div class="ticks ${wide?"one":""}">${show.map(x=>`<button class="tk" data-a="part" data-id="${id}" data-i="${x}" aria-pressed="${!!b.parts[x]}">${tick(b.parts[x]?1:0)}<span>${p.cut[id+x]?`<s>${esc(parts[x])}</s>`:esc(parts[x])}</span></button>`).join("")}</div><div class="row end">`
@@ -284,7 +261,7 @@ ${parts?`<div class="ticks ${wide?"one":""}">${show.map(x=>`<button class="tk" d
 <div class="row"><button class="b sq" data-a="step" data-id="${id}" data-n="-1" aria-label="One percent back">–</button><label class="pct"><input id="pct" inputmode="numeric" aria-label="Percent on your Kindle" value="${Math.round(raw(b))}">%</label><button class="b sq" data-a="step" data-id="${id}" data-n="1" aria-label="One percent on">+</button><i class="gap"></i>`}
 ${btn("Add a note",'data-a="newnote"',1)}</div>
 ${cur&&bl.id==="w"?`<div class="row"><button class="link" data-a="skipwarm">Skip the rest and start Plato</button></div>`:""}</div>`,{cls:"over"})}
-${icons(bl)}</div>`;
+<div class="wide">${win("Your notes",notes.length?`<div class="list">${notes.map(([n,x])=>`<button data-a="edit" data-id="${n}"><b>${esc(x.mark)}</b><span>${esc(x.text)}</span></button>`).join("")}</div>`:`<p class="in small">Notes on this book will show up here, and the first few are pinned to the moon.</p>`)}</div></div>${side(bl)}</div>`;
   $("#foot").dataset.book=id;view.show=show;
   return()=>{if(!shut)sky(id,f,notes)}}
 
@@ -303,8 +280,8 @@ function drawDlg(){
 
 /* ---------- early and late ---------- */
 const options=(o,cta)=>`<div class="opts">${o.map(([t,s],k)=>`<button class="opt" data-a="opt" data-k="${k}" aria-pressed="${k===pick}"><i class="rad"></i><span><b>${t}</b>${s}</span></button>${k===pick&&o[k][2]||""}`).join("")}</div>`;
-function termNote(p,bl){const a=dates(),z=dates(p),nx=BL[(bl.id==="w"?0:bl.term+1)*6+1];
-  if(!nx)return`The year then ends on ${fmt(z.b23.e)}.`;const n=bl.id==="w"?"Term 1":TERMS[bl.term+1];
+function termNote(p,bl){const a=dates(),z=dates(p),nt=TM[bl.t+1],nx=nt?.bs[0];
+  if(!nx)return`The year then ends on ${fmt(z[BL.at(-1).id].e)}.`;const n=`Term ${nt.k}`+(nt.y===bl.y?"":` of ${nt.y}`);
   return a[nx.id].s===z[nx.id].s?`It comes out of the week off, so ${n} still starts on ${fmt(z[nx.id].s)}.`:`${n} then starts on ${fmt(z[nx.id].s)} instead of ${fmt(a[nx.id].s)}.`}
 function late(V){
   const c=current(),d=dates(),T=today(),over=c?T-d[c.id].e:0;if(over<=0){view={v:"now"};return now(V)}
@@ -321,39 +298,40 @@ function ahead(V,c,prev,d){
     ["Move everything up","The rest of the term comes sooner, and its week off gets longer."],
     ["Take the time off",`${esc(cap(c.name))} starts on ${fmt(d[c.id].s)}, as planned.`],
     ["Read something from the stash",`Pick a book, then start ${esc(c.name)} on ${fmt(d[c.id].s)}.`]];
-  V.innerHTML=win(cap(e),`<div class="full"><canvas id="fullmoon" aria-hidden="true"></canvas></div><div class="in"><h1>${esc(cap(prev.name))} is finished</h1></div>${options(o)}<div class="row end pad">${prev.id==="w"?"":btn(get("e-"+prev.id)?"Open page":"Write page",`data-a="write" data-id="${prev.id}"`)}${btn(["Start now","Move up","Take it off","Open the stash"][pick],`data-a="doahead" data-c="${c.id}" data-p="${prev.id}" data-n="${n}"`,1)}</div>`)+icons();
+  V.innerHTML=alone1(win(cap(e),`<div class="full"><canvas id="fullmoon" aria-hidden="true"></canvas></div><div class="in"><h1>${esc(cap(prev.name))} is finished</h1></div>${options(o)}<div class="row end pad">${prev.id==="w"?"":btn(get("e-"+prev.id)?"Open page":"Write page",`data-a="write" data-id="${prev.id}"`)}${btn(["Start now","Move up","Take it off","Open the stash"][pick],`data-a="doahead" data-c="${c.id}" data-p="${prev.id}" data-n="${n}"`,1)}</div>`),c);
   return()=>moon($("#fullmoon"),Object.keys(prev.items)[0],1,132)}
 
 /* ---------- shelf ---------- */
 function shelf(V){
-  const d=dates(),p=plan(),c=current(),ys=[2030,2029,2028,2027].filter(y=>y!==year),nm=y=>y===2027?"2027: foundations":`${y}: ${LATER[y][0]}`;
+  const d=dates(),p=plan(),c=current();if(!YEARS.some(o=>o.y===year))year=(c||BL.at(-1)).y;
+  const Y=YEARS.find(o=>o.y===year),ys=YEARS.filter(o=>o!==Y).reverse(),nm=o=>`${o.y}: ${esc(o.name)}`,live=Y.terms.some(t=>t.bs.length);
   const card=(t,sub,rows,on)=>`<div class="card ${on?"on":""}"><h3>${t}</h3><p>${sub}</p>${rows}</div>`;
-  const front=year===2027?TOPICS.map((t,n)=>{const bs=BL.filter(b=>b.term===n&&b.id!=="w"),o=d["off"+n];
-    return card(`${n+1}. ${t}`,`${fmts(d[bs[0].id].s)} to ${fmts(d[bs.at(-1).id].e)}`,bs.map(b=>`<button class="r ${b===c?"cur":""}" data-a="block" data-bl="${b.id}">${tick(blProg(b))}<span>${esc(b.name)}</span></button>`).join(""),c&&(c.id==="w"?n===0:c.term===n))}).join("")
-    :LATER[year][1].map(([t,bs],n)=>card(`${n+1}. ${t}`,`Term ${n+1}`,bs.map(b=>`<div class="r">${tick(0)}<span>${esc(b)}</span></div>`).join(""))).join("");
+  const front=Y.terms.map(t=>t.bs.length?card(`${t.k}. ${esc(t.name)}`,`${fmts(d[t.bs[0].id].s)} to ${fmts(d[t.bs.at(-1).id].e)}`,t.bs.map(b=>row(b,b===c,d)).join(""),c&&termOf(c)===t)
+    :card(`${t.k}. ${esc(t.name)}`,`Term ${t.k}`,t.outline.map(b=>`<div class="r">${tick(0)}<span>${esc(b)}</span></div>`).join(""))).join("");
   const w=BL[0],nx=c?BL[BL.indexOf(c)+1]:null;
-  V.innerHTML=`<div class="desk">${ys.map((y,k)=>`<button class="win back" style="--k:${ys.length-k}" data-a="year" data-y="${y}"><span>${nm(y)}</span></button>`).join("")}
-${win(nm(year),`<div class="cards">${front}</div>${year===2027?"":`<p class="in small">This year is an outline for now. You’ll set its dates and questions next December.</p>`}`)}
-<div class="slip">${year===2027&&!done(w)?`<button class="r" data-a="block" data-bl="w">${tick(blProg(w))}<span>Warm-up: A Little History of Philosophy</span></button>`:""}${nx?`<p>Next: <button class="link" data-a="block" data-bl="${nx.id}">${esc(cap(nx.name))}</button>, ${fmt(d[nx.id].s)}</p>`:""}</div>
+  V.innerHTML=`<div class="cols sh"><div class="c1">${ys.map((o,k)=>`<button class="win back" style="--k:${ys.length-k}" data-a="year" data-y="${o.y}"><span>${nm(o)}</span></button>`).join("")}
+${win(nm(Y),`<div class="cards">${front}</div>${live?"":`<p class="in small">This year is an outline for now. It gets dates and questions in December ${year-1}.</p>`}`)}
+</div><div class="c3"><div class="slip">${year===w.y&&!done(w)?`<button class="r" data-a="block" data-bl="w">${tick(blProg(w))}<span>Warm-up: ${esc(B[Object.keys(w.items)[0]][0])}</span></button>`:""}${nx?`<p>Next: <button class="link" data-a="block" data-bl="${nx.id}">${esc(cap(nx.name))}</button>, ${fmt(d[nx.id].s)}</p>`:""}</div>
 ${p.extras.length?win("From the stash",`<div class="list ex">${p.extras.filter(x=>B[x]).map(x=>`<button data-a="book" data-id="${x}">${tick(prog(x))}<span>${esc(B[x][0])}</span></button>`).join("")}</div>`):""}
 <div class="icons">${icon("Stash","stash",'data-a="go" data-v="stash"')}</div>
-<div class="slip">${p.log.length?`<p>Last change: ${esc(p.log.at(-1).what)}. <button class="link" data-a="undo">Undo it</button></p>`:""}<p>Signed in as ${esc(sess.email)}. <button class="link" data-a="signout">${sure==="out"?"Changes here haven’t synced yet. Sign out anyway?":"Sign out"}</button></p></div></div>`}
+<div class="slip">${p.log.length?`<p>Last change: ${esc(p.log.at(-1).what)}. <button class="link" data-a="undo">Undo it</button></p>`:""}<p>Signed in as ${esc(sess.email)}. <button class="link" data-a="signout">${sure==="out"?"Changes here haven’t synced yet. Sign out anyway?":"Sign out"}</button></p></div></div></div>`}
 function stash(V){const on=plan().extras;
-  V.innerHTML=win("Stash",`<p class="in small">Harder or longer books, for weeks off and for the long essay in 2030. Tap one to put it on your shelf.</p>${STASH.map(([t,xs])=>`<h3 class="hd">${t}</h3><div class="list ex">${Object.entries(xs).map(([id,[n,a,w]])=>`<button data-a="${on.includes(id)?"book":"addx"}" data-id="${id}">${tick(prog(id))}<span>${esc(n)}<small>${esc(a)}${on.includes(id)?", on your shelf":", "+w}</small></span></button>`).join("")}</div>`).join("")}`,{box:["go","Close",'data-v="shelf"']})}
+  V.innerHTML=win("Stash",`<p class="in small">Harder or longer books, for weeks off and for the long essay in the last year. Choose one to put it on your shelf.</p><div class="grp">${STASH.map(([t,xs])=>`<section><h3 class="hd">${esc(t)}</h3><div class="list ex">${Object.entries(xs).map(([id,[n,a,w]])=>`<button data-a="${on.includes(id)?"book":"addx"}" data-id="${id}">${tick(prog(id))}<span>${esc(n)}<small>${esc(a)}${on.includes(id)?", on your shelf":", "+w}</small></span></button>`).join("")}</div></section>`).join("")}</div>`,{box:["go","Close",'data-v="shelf"'],cls:"st"})}
 
 /* ---------- pages ---------- */
 const words=s=>(s||"").replace(/==/g,"").trim().split(/\s+/).filter(Boolean).length;
 function essays(V){
   const c=current(),state=e=>e?`${words(e.body)} words${e.done?", finished":""}`:"Not started",own=all("essay").filter(([id])=>!BL.some(b=>"e-"+b.id===id)).sort((a,b)=>b[1].c-a[1].c);
   const row=(id,t,e,cur,q)=>`<button class="${cur?"cur":""}" data-a="essay" data-id="${id}"><span>${esc(t)}<small>${q?esc(q)+". ":""}${state(e)}</small></span></button>`;
+  const yr=(c||BL.at(-1)).y,terms=[...TM.filter(t=>t.y===yr),...TM.filter(t=>t.y!==yr).reverse()]; // this year first
   V.innerHTML=(own.length?win("Your essays",`<div class="list">${own.map(([id,e])=>row(id,e.title||"Untitled",e)).join("")}</div>`):"")
-  +TERMS.map((t,n)=>win(`${t}: ${TOPICS[n].toLowerCase().replace("the moderns","the moderns")}`,`<div class="list">${BL.filter(b=>b.term===n&&b.id!=="w").map(b=>row("e-"+b.id,get("e-"+b.id)?.title||b.q,get("e-"+b.id),b===c,b.name)).join("")}</div>`)).join("");
+  +terms.map(t=>win(`${t.y===yr?"":t.y+", term "}${t.y===yr?"Term ":""}${t.k}: ${esc(t.name)}`,`<div class="list">${t.bs.map(b=>row("e-"+b.id,get("e-"+b.id)?.title||b.q,get("e-"+b.id),b===c,b.name)).join("")}</div>`)).join("");
   $("#foot").innerHTML=`<div class="row bar">${btn("New essay",'data-a="new"',1)}</div>`}
 const html=s=>(s||"").split("\n").map(l=>`<p>${esc(l).replace(/==(.+?)==/g,"<mark>$1</mark>")||"<br>"}</p>`).join("");
 function text(el){const out=[""];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)out[out.length-1]+=c.data.replace(/\n/g," ");else if(c.nodeName==="BR"){if(c.nextSibling)out.push("")}
   else if(c.nodeName==="MARK"){if(c.textContent)out[out.length-1]+="=="+c.textContent+"=="}else if(/^(P|DIV|LI|H\d)$/.test(c.nodeName)){if(c.previousSibling)out.push("");walk(c)}else walk(c)}})(el);return out.join("\n").replace(/====/g,"").replace(/\s+$/,"")}
 function essay(V,F){
-  const id=view.id,bl=BL.find(b=>"e-"+b.id===id),e=get(id)||{title:"",body:"",done:false},i=bl?BL.indexOf(bl):0;
+  const id=view.id,bl=BL.find(b=>"e-"+b.id===id),e=get(id)||{title:"",body:"",done:false},i=bl?bl.no:0;
   const ns=bl?Object.entries(bl.items).flatMap(([x,s])=>notesOf(x,s||null)):all("note").sort((a,b)=>b[1].t-a[1].t).slice(0,40),open=view.ns??ns.length>0;view.ns=open;
   if(!ns.some(([n])=>n===view.sel))view.sel=ns[0]?.[0];
   V.innerHTML=win(bl?`Page ${i}`:"Essay",`<div class="in">${bl?`<p class="ask">${esc(bl.q)}</p>`:""}<textarea id="title" rows="1" placeholder="${bl?"Add a title":"Title"}" aria-label="Title">${esc(e.title)}</textarea><div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page">${e.body?html(e.body):""}</div><p class="who" id="count">${words(e.body)} words</p></div>`,{box:["go","Close",'data-v="essays"'],cls:"paper"});
@@ -369,7 +347,7 @@ function insertNote(){const x=get(view.sel),box=$("#body");if(!x)return;
   document.execCommand("insertText",false,(before&&!/\s$/.test(before)?" ":"")+x.text+(x.mark?` (${x.mark})`:"")+" ");saveEssay()}
 function saveEssay(over={},wait=700){const id=view.id,was=get(id),title=$("#title").value.replace(/\n/g," "),body=text($("#body"));$("#count").textContent=words(body)+" words";
   if(!was&&!title.trim()&&!body.trim())return;put(id,{k:"essay",done:false,c:Date.now(),...was,title,body,t:Date.now(),...over},wait)}
-function highlight(){const s=getSelection(),box=$("#body");if(!s.rangeCount||s.isCollapsed||!box.contains(s.anchorNode)||!box.contains(s.focusNode))return say("Select some of your text first, then tap Highlight."),setTimeout(()=>say(""),3000);
+function highlight(){const s=getSelection(),box=$("#body");if(!s.rangeCount||s.isCollapsed||!box.contains(s.anchorNode)||!box.contains(s.focusNode))return say("Select some of your text first, then choose Highlight."),setTimeout(()=>say(""),3000);
   const r=s.getRangeAt(0),w=document.createTreeWalker(box,4),ts=[];while(w.nextNode())if(r.intersectsNode(w.currentNode))ts.push(w.currentNode);
   const [sc,so,ec,eo]=[r.startContainer,r.startOffset,r.endContainer,r.endOffset];
   if(ts.length&&ts.every(t=>t.parentNode.closest("mark"))){new Set(ts.map(t=>t.parentNode.closest("mark"))).forEach(m=>m.replaceWith(...m.childNodes))}
@@ -404,7 +382,7 @@ addx(x){change("added "+B[x.id][0],p=>{if(!p.extras.includes(x.id))p.extras.push
 late:()=>go({v:"late"}),
 opt(x){pick=+x.k;draw()},
 early:x=>change("started "+name(x.id)+" early",p=>{p.early[x.id]=1}),
-skipwarm:()=>change("left the warm-up and started Plato",p=>{p.open.w=1;p.early.b0=1}),
+skipwarm:()=>change("left the warm-up and started Plato",p=>{p.open.w=1;p.early[BL[1].id]=1}),
 dolate(x){const c=current();if(pick===1&&!Object.values(cuts).some(Boolean))return;
   const f=[p=>{p.ext[c.id]=(p.ext[c.id]||0)+7*x.w},p=>{for(const k in cuts)if(cuts[k])p.cut[k]=1},p=>{p.open[c.id]=1;const n=BL[BL.indexOf(c)+1];if(n)p.early[n.id]=1}][pick];
   const what=[`moved everything by ${7*x.w} days`,"cut a reading",`left ${c.name} open`][pick];change(what,f);go({v:"now"})},
@@ -441,7 +419,7 @@ const isDark=()=>(R.dataset.mode||(mq.matches?"dark":"light"))==="dark";
 const label=()=>{document.querySelectorAll("meta[name=theme-color]").forEach(m=>m.content=isDark()?"#1D1D1C":"#FFFFFF");$(".mode").textContent=isDark()?"Light":"Dark";$(".mode").setAttribute("aria-label",isDark()?"Switch to light mode":"Switch to dark mode")};
 {const m=LS.get("rs-mode",get("prefs")?.mode);if(m)R.dataset.mode=m}
 mq.addEventListener("change",()=>{label();soft()});label();
-let wd=innerWidth;addEventListener("resize",()=>{if(innerWidth!==wd){wd=innerWidth;soft()}});
+let wd=innerWidth,ht=innerHeight;addEventListener("resize",()=>{if(innerWidth!==wd||big.matches&&innerHeight!==ht){wd=innerWidth;ht=innerHeight;soft()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)soft();if(sess)sync()});
 document.fonts?.ready.then(()=>soft());
 boot();
