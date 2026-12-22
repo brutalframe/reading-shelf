@@ -139,7 +139,7 @@ function enter(j){const last=LS.get("rs-user",null);if(last&&last!==j.user.id)wi
 function signOut(){const t=sess?.at;if(t)call("/auth/v1/logout?scope=local",{method:"POST",token:t}).catch(()=>{});sess=null;LS.del("rs-sess");wipe();form="in";note="";say("");draw(true)}
 const PLACE=location.origin+location.pathname;
 const ios=/iPhone|iPad/.test(navigator.userAgent),alone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
-document.documentElement.classList.toggle("alone",!!alone);
+document.documentElement.classList.toggle("alone",navigator.standalone===true&&navigator.maxTouchPoints>0); // an iPhone or iPad Home Screen app
 function signIn(){
   const V=$("#view"),keepMail=$("#mail")?.value||"",T={in:["Sign in to <span class=\"hl\">your shelf</span>","Sign in"],forgot:["Get <span class=\"hl\">a new password</span>","Send the email"],reset:["Choose <span class=\"hl\">a new password</span>","Save password"]}[form];
   $("#foot").innerHTML="";
@@ -168,7 +168,9 @@ function boot(){
   draw(true);painted=!!sess;if(sess){if(!ready)say("Loading your notes");sync()}
   addEventListener("online",()=>sync());setInterval(()=>{if(!document.hidden)sync()},60000);
   addEventListener("storage",e=>{if(e.key==="rs-sess"){const s=LS.get("rs-sess",null);if(!s!==!sess)location.reload();else sess=s}});
-  navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+  const sw=navigator.serviceWorker,had=!!sw?.controller,t0=Date.now();
+  sw?.addEventListener("controllerchange",()=>{if(had&&Date.now()-t0<8000&&!document.activeElement?.matches("input,textarea,[contenteditable]"))location.reload()}); // a new version arrived while opening
+  sw?.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 
 /* ---------- progress and dates ---------- */
 const today=()=>{const d=new Date();return day(d.getFullYear(),d.getMonth()+1,d.getDate())};

@@ -95,7 +95,7 @@ background:var(--h) top/100% 2px no-repeat,var(--h) bottom/100% 2px no-repeat,va
 /* safe areas on the iPhone, and the sign-in screen */
 :root{--top:env(safe-area-inset-top,0px)}
 /* installed on an iPhone, the system blurs a strip below the status bar, so start 20px lower */
-:root.alone{--top:calc(env(safe-area-inset-top,0px) + min(20px,env(safe-area-inset-top,0px)))}
+:root.alone{--top:calc(env(safe-area-inset-top,0px) + 20px)}
 html,body{height:100%}body{padding-top:var(--top)}#app{height:100%}
 @supports(height:100dvh){#app{height:calc(100dvh - var(--top))}}
 nav,#view,#foot{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}nav{padding-left:20px;padding-right:20px}
